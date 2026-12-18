@@ -801,19 +801,20 @@ button.li:active{background-color:transparent}
 .pc-grid small,.cr-l{display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pa)}
 .pc-grid b{display:block;font-size:15px;margin-top:2px}
 .btn.pc-b{background:var(--pa);color:var(--acc-ink)}.btn.pc-b2{background:rgba(255,255,255,.12);color:#fff}
-/* Hoy: perfil en una franja compacta y "Más opciones" plegable */
-.pcred.pcmini{padding:12px 14px;border-radius:22px}.pcmini .pc-n{font-size:17px;margin-top:0}.pcmini .pc-plan{margin-top:4px}.pcmini:after{display:none}
-.masop{border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
-.masop>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}.masop>summary::-webkit-details-marker{display:none}
-.masop>summary .chev{transition:transform .2s}.masop[open]>summary .chev{transform:rotate(90deg)}
-.masop>.stack{padding:0 12px 12px}
-/* Modo fácil (personas mayores): letra más grande, más contraste, botones grandes */
+/* Hoy en mosaico: "Hoy te toca" (hora, ejercicios, tareas) y cuadros grandes */
+.tt{display:flex;flex-direction:column;gap:8px;margin-top:10px;position:relative;z-index:1}
+.tt-it{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:rgba(0,0,0,.09);color:inherit}
+.tt-h{flex:none;min-width:52px;height:40px;padding:0 8px;border-radius:12px;background:rgba(0,0,0,.82);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.mos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:108px;padding:14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);text-align:left;color:var(--tx)}
+.mt .ico{margin-bottom:4px}.mt b{font-size:16px;line-height:1.1}.mt small{font-size:12.5px;color:var(--mu);font-weight:600}
+.mt:active{transform:scale(.97)}
+/* Modo fácil (personas mayores): todo más grande, más contraste, sin deslizar entre pestañas */
 html.facil{--mu:#c2c2ca}html.facil[data-theme="light"]{--mu:#45454c}
-html.facil main.wrap,html.facil #sheet{zoom:1.12}
+html.facil main.wrap,html.facil #sheet{zoom:1.14}
 html.facil .xs{font-size:13px}html.facil .tabbar .tab span{font-size:12.5px;font-weight:800}
-.fz .btn.big{min-height:62px;font-size:19px;border-radius:18px;width:100%;justify-content:center}
-.fz .h-dia{font-size:22px;font-weight:800;line-height:1.2}
-.fz .tf{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border-radius:18px;background:var(--card2);text-align:left;font-size:17px}.fz .tf .cc{width:30px;height:30px;flex:none}
+html.facil .mt{min-height:120px}html.facil .mt b{font-size:17px}
+.tt-it .grow{min-width:0}html.facil .tt-it{flex-wrap:wrap}html.facil .tt-it>.btn{flex-basis:100%;justify-content:center;min-height:50px;font-size:17px}
 .cred{padding:20px;border:2px solid color-mix(in srgb,var(--pa) 70%,transparent)}
 .cred .brandtxt small{color:var(--mu)}
 .cr-yr{text-align:right;line-height:1.05}.cr-yr small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--pa)}.cr-yr b{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800}
@@ -1309,7 +1310,7 @@ window.sheetModalidad = () => { const p=prof(S.proArg); if(!p) return;
   sheet(`<h2 class="disp h2">Plan y modalidad</h2><p class="sm muted" style="margin-top:6px">Cómo atiendes a ${esc(first(p.nombre))}. Es informativo y te sirve para ordenar a tus personas.</p>
   <div class="stack" style="margin-top:14px"><div class="grid2">${Object.entries(MODALIDAD).map(([k,l])=>`<label class="pcard" style="cursor:pointer"><div class="row"><input type="radio" name="md" value="${k}" ${p.modalidad===k?'checked':''} style="accent-color:var(--acc)"><b>${l}</b></div></label>`).join('')}</div>
   <label class="check" style="margin-top:4px"><input type="checkbox" id="md-ar" ${p.autoRegistro?'checked':''}><span><b style="color:var(--tx)">Registro presencial hecho por la persona</b><br>Durante la sesión en el centro, ${esc(first(p.nombre))} anota su entrenamiento en la app (puede ajustar ejercicios, series y cargas) y te lo envía. Queda como registro oficial solo cuando tú lo apruebas. No reemplaza tus registros.</span></label>
-  <label class="check"><input type="checkbox" id="md-fa" ${p.modoFacil?'checked':''}><span><b style="color:var(--tx)">Modo fácil</b><br>Para personas mayores o que se pierden en la app: letra más grande, botones grandes y en Hoy solo lo importante (sus ejercicios, su próxima hora y escribirte). No se pierde ninguna opción. La persona también puede activarlo o quitarlo en Mi perfil.</span></label>
+  <label class="check"><input type="checkbox" id="md-fa" ${p.modoFacil?'checked':''}><span><b style="color:var(--tx)">Modo fácil</b><br>Para personas mayores o que se pierden en la app: toda la app con letra y botones más grandes, más contraste, y no cambia de pestaña al deslizar el dedo por error. No se pierde ninguna opción. La persona también puede activarlo o quitarlo en Mi perfil.</span></label>
   <button class="btn pri block" onclick="guardarModalidad()">Guardar</button></div>`); };
 window.guardarModalidad = async () => { const p=prof(S.proArg), m=document.querySelector('input[name=md]:checked')?.value||''; const ar=$('#md-ar').checked, antes=!!p.autoRegistro;
   p.modalidad=m; p.autoRegistro=ar; p.modoFacil=$('#md-fa').checked; if(ar && !antes) addAviso(p,'rutina','Ahora puedes registrar tus sesiones presenciales: al terminar tu entrenamiento, envíalo a tu profesional para que lo apruebe.');
@@ -1742,68 +1743,52 @@ function kineCard(p){ if(soloOral(p)) return `<button class="card" style="text-a
 
 function vHoy(p){
   if(isPending(p)) return vHoyPend(p);
-  if(esFacil(p) && !S.verTodo) return vHoyFacil(p);
-  const per=perfilOf(p), tr=per!=='rehabilitacion', rh=per!=='entrenamiento', nr=nextRoutine(p), w=S.workout;
-  const volver = esFacil(p) ? `<button class="btn sec block" onclick="S.verTodo=false;go('hoy')">${ic('chevl','s')} Volver a la vista simple</button>` : '';
-  /* orden: lo que hay que hacer hoy arriba; lo secundario queda en "Más opciones" (no se quita nada) */
-  if(per==='rehabilitacion') return `${topBar(p)}<header class="top"><div class="eyebrow">${fmtLong(new Date())}</div><h1 class="disp h1" style="margin-top:6px">Hola, <span class="acc-t">${esc(first(p.nombre))}</span></h1></header><div class="stack">${volver}${perfilMini(p)}${avisosHoy(p)}${listoHoyCard(p)}${presHoyCard(p)}${proximaCitaCard(p)}${weekStrip(p,true)}${kineCard(p)}${masOpciones(registrarCard()+kiaPreview(), 'Registrar entrenamiento, KIN IA')}</div>`;
+  /* Hoy en mosaico (sm-v142): arriba "Hoy te toca" con la hora de la sesión, los ejercicios y las tareas; abajo cuadros grandes para todo lo demás (no se quita ninguna opción) */
+  const per=perfilOf(p), rehab=per==='rehabilitacion', nr=rehab?null:nextRoutine(p), w=S.workout, td=todayISO();
+  const citas=proximasCitas(p).filter(c=>c.estado!=='cancelada'), hoyC=citas.filter(c=>toISO(c.fecha)===td), sig=citas.find(c=>toISO(c.fecha)>td);
+  const ts=tareas(p).filter(t=>!t.hecha);
   let h=`${topBar(p)}<header class="top"><div class="eyebrow">${fmtLong(new Date())}</div><h1 class="disp h1" style="margin-top:6px">Hola, <span class="acc-t">${esc(first(p.nombre))}</span></h1></header><div class="stack">`;
-  h+=volver;
-  h+=perfilMini(p);
-  h+=avisosHoy(p);
-  h+=listoHoyCard(p);
-  let mas='';
-  if(w){
-    const tot=w.ex.reduce((a,e)=>a+e.sets.length,0), dn=w.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);
-    h+=`<section class="hero"><div class="eyebrow">Rutina en curso</div><h2 class="disp h2" style="margin-top:8px">${esc(w.titulo)}</h2><div class="row between" style="margin-top:16px;position:relative;z-index:1"><span class="b">${dn} de ${tot} series</span><button class="btn dark sm" onclick="go('entrenar')">Continuar ${ic('chevr','s')}</button></div></section>`;
-  } else if(nr){
-    const ex=nr.ejercicios||[];
-    h+=`<section class="hero"><div class="row between" style="position:relative;z-index:1"><div class="eyebrow">${per==='rehabilitacion'?'Tus ejercicios de hoy':'Entrenamiento de hoy'}</div><span class="badge">${nr.creador==='user'?'Mi rutina':'De tu kine'}</span></div>
-      <h2 class="disp h2" style="margin-top:8px">${esc(nr.titulo)}</h2>
-      <div class="row between" style="margin-top:16px;position:relative;z-index:1"><span class="b sm">${ex.length} ejercicios${nr.tiempo?` · ${esc(nr.tiempo)} min`:''}</span><button class="btn dark sm" onclick="startWorkout(${nr.id})">${ic('play','s')} Hacer rutina</button></div>
-      <div class="exl">${ex.slice(0,4).map(e=>`<div class="ex"><span class="cc ${e.hecho?'on':''}" style="border-color:rgba(0,0,0,.3)">${ic('check')}</span><span class="grow b sm trunc">${esc(e.ejercicio)}</span><span class="sm b" style="opacity:.7">${apx(e)}${esc(e.series||3)}×${esc(repsTxt(e))}</span></div>`).join('')}${ex.length>4?`<button class="sm b" style="opacity:.7;padding:4px 12px;text-align:left" onclick="go('plan')">+ ${ex.length-4} más</button>`:''}</div></section>`;
-    if(tr) mas+=hoyOtrasBtns();
-  } else if(tr){
-    h+=`<section class="card"><div class="eyebrow">Entrenamiento de hoy</div><h2 class="disp h2" style="margin-top:8px">Día libre</h2><p class="muted sm" style="margin:6px 0 14px">No tienes una rutina pendiente. Registra una sesión libre, otra actividad o crea tu propia rutina.</p>${hoyOtrasBtns(true)}</section>`;
-  } else h+=`<div class="grid3 gpsbtns">${[['Trote','run'],['Caminata','steps'],['Bicicleta','bike']].map(([t,i])=>`<button class="gpsb" onclick="iniciarGps('${t}')"><span class="ico">${ic(i)}</span><b>${t}</b></button>`).join('')}</div>`;
+  h+=avisosHoy(p)+listoHoyCard(p);
+  /* ---- Hoy te toca ---- */
+  let it='';
+  hoyC.forEach(c=>{ it+=`<div class="tt-it"><span class="tt-h">${c.hora?esc(c.hora):'--:--'}</span><div class="grow"><div class="b">${esc(citaTitulo(c))}${c.pro?` con ${esc(c.pro)}`:''}</div><div class="sm" style="opacity:.75">${esc(lugarLabel(c))}${c.estado==='solicitada'?' · por confirmar':''}</div></div>${c.lugar==='Online'&&c.link&&c.estado==='confirmada'?`<a class="btn dark sm" href="${safeUrl(c.link)}" target="_blank" rel="noopener">${ic('video','s')} Entrar</a>`:''}</div>`; });
+  if(w){ const tot=w.ex.reduce((a,e)=>a+e.sets.length,0), dn=w.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);
+    it+=`<div class="tt-it"><span class="tt-h">${ic('dumbbell','s')}</span><div class="grow"><div class="b">${esc(w.titulo)}</div><div class="sm" style="opacity:.75">En curso · ${dn} de ${tot} series</div></div><button class="btn dark sm" onclick="go('entrenar')">${ic('play','s')} Seguir</button></div>`; }
+  else if(nr){ const ex=nr.ejercicios||[];
+    it+=`<div class="tt-it"><span class="tt-h">${ic('dumbbell','s')}</span><div class="grow"><div class="b">${esc(nr.titulo)}</div><div class="sm" style="opacity:.75">${ex.length} ejercicios${nr.tiempo?` · ${esc(nr.tiempo)} min`:''} · ${nr.creador==='user'?'mi rutina':'de tu kine'}</div></div><button class="btn dark sm" onclick="startWorkout(${nr.id})">${ic('play','s')} Empezar</button></div>`; }
+  if(ts.length) it+=`<button class="tt-it" style="text-align:left;width:100%" onclick="goTareas()"><span class="tt-h">${ic('check','s')}</span><div class="grow"><div class="b">${ts.length===1?'1 tarea en casa':`${ts.length} tareas en casa`}</div><div class="sm trunc" style="opacity:.75">${esc(ts[0].texto)}</div></div>${ic('chevr','s')}</button>`;
+  if(!it) it=`<div class="tt-it"><span class="tt-h">${ic('heart','s')}</span><div class="grow"><div class="b">Día libre</div><div class="sm" style="opacity:.75">${rehab?'Hoy no tienes sesión ni tareas pendientes.':'Descansa o registra otra actividad.'}</div></div></div>`;
+  h+=`<section class="hero"><div class="eyebrow" style="position:relative;z-index:1">Hoy te toca</div><div class="tt">${it}</div>${!hoyC.length&&sig?`<div class="sm b" style="margin-top:12px;position:relative;z-index:1;opacity:.8">${ic('cal','s')} Próxima hora: ${esc(fmtLong(parseISO(toISO(sig.fecha))))}${sig.hora?` a las ${esc(sig.hora)}`:''}</div>`:''}</section>`;
   if(S.gps) h+=`<button class="aviso acc" style="width:100%;text-align:left" onclick="go('gps')"><span class="ico">${ic('run')}</span><div class="grow"><div class="b">${esc(S.gps.tipo)} en curso</div><div class="xs muted">Toca para volver al mapa</div></div>${ic('chevr','s')}</button>`;
   h+=presHoyCard(p);
-  const ts=tareas(p).filter(t=>!t.hecha);
-  if(ts.length) h+=`<div class="sec-t"><h2>Tareas en casa</h2><button class="xs b acc-t" onclick="goTareas()">Ver todas</button></div><div class="list">${ts.slice(0,3).map(t=>`<button class="li" onclick="toggleTarea(${q(t.id)})"><span class="cc">${ic('check')}</span><span class="grow sm" style="white-space:pre-line">${esc(t.texto)}</span></button>`).join('')}</div>`;
-  h+=proximaCitaCard(p);
-  h+=weekStrip(p);
-  if(rh) h+=rehabCard(p);
+  /* ---- mosaico ---- */
+  const c0=citas[0], d0=c0&&toISO(c0.fecha)?parseISO(toISO(c0.fecha)):null;
+  const tiles=[
+    ['cal','Mis horas', c0&&d0 ? `${DOW[d0.getDay()]} ${d0.getDate()}${c0.hora?` · ${c0.hora}`:''}` : 'Pedir una hora', c0?`go('agenda')`:`sheetSolicitar()`],
+    ['chat','Mi kine','Escribir', `go('chat')`],
+    rehab ? ['check','Mis tareas', ts.length?`${ts.length} pendiente${ts.length>1?'s':''}`:'Al día', `goTareas()`]
+          : ['chart','Mi avance', `${sessWeek(p)} de ${meta(p)} días`, `go('progreso')`],
+    ['idcard','Mi perfil','Credencial', `go('perfil')`],
+    ['run','Registrar','Otra actividad', `sheetRegistrar()`],
+    ['spark','KIN IA','Preguntar', `go('faq')`]];
+  h+=`<div class="mos">${tiles.map(([i,t,s,on])=>`<button class="mt" onclick="${on}"><span class="ico">${ic(i)}</span><b>${t}</b><small>${esc(s)}</small></button>`).join('')}</div>`;
   const ln=(p.sesionesRehab||[]).slice(-1)[0];
-  if(ln && ln.nota) h+=`<div class="sec-t"><h2>Nota de tu kine</h2></div><button class="card" style="text-align:left;width:100%" onclick="go('chat')"><div class="row" style="align-items:flex-start">${ic('steth')}<div class="grow"><div class="xs muted b">${fmtDate(ln.fecha)} · ${esc(ln.klgo||p.klgo||'Tu kinesiólogo')}</div><p class="sm" style="margin-top:4px">${esc(ln.nota)}</p></div></div></button>`;
-  if(tr) mas+=`<div>${gpsBtns()}</div><button class="btn ghost sm" style="align-self:flex-start" onclick="sheetPasada()">${ic('clock','s')} Anotar una sesión que ya hiciste</button>`;
-  mas+=kiaPreview();
-  h+=masOpciones(mas, tr?'Sesión libre, otra actividad, GPS, KIN IA':'KIN IA');
+  if(ln && ln.nota) h+=`<button class="card" style="text-align:left;width:100%" onclick="go('chat')"><div class="row" style="align-items:flex-start">${ic('steth')}<div class="grow"><div class="xs muted b">Nota de tu kine · ${fmtDate(ln.fecha)}</div><p class="sm" style="margin-top:4px">${esc(ln.nota)}</p></div></div></button>`;
   return h+'</div>';
 }
-const masOpciones = (inner, sub) => `<details class="masop" ${S.masOp?'open':''} ontoggle="S.masOp=this.open"><summary><span class="ico">${ic('plus','s')}</span><div class="grow"><div class="b">Más opciones</div><div class="xs muted">${sub}</div></div>${ic('chevr','s chev')}</summary><div class="stack">${inner}</div></details>`;
+/* todo lo que antes estaba suelto en Hoy para registrar, ahora en un solo lugar */
+window.sheetRegistrar = () => sheet(`<h2 class="disp h2">Registrar</h2><p class="sm muted" style="margin-top:6px">Anota lo que hiciste o empieza algo nuevo.</p>
+  <div class="list" style="margin-top:14px">
+    <button class="li" onclick="closeSheet();startWorkout(null)"><span class="ico">${ic('dumbbell','s')}</span><div class="grow"><div class="b sm">Sesión libre</div><div class="xs muted">Entrena sin rutina y anota tus series</div></div>${ic('chevr','s chev')}</button>
+    <button class="li" onclick="sheetActividad()"><span class="ico">${ic('run','s')}</span><div class="grow"><div class="b sm">Otra actividad</div><div class="xs muted">Fútbol, natación, clases, etc.</div></div>${ic('chevr','s chev')}</button>
+    <button class="li" onclick="sheetPasada()"><span class="ico">${ic('clock','s')}</span><div class="grow"><div class="b sm">Una sesión que ya hiciste</div><div class="xs muted">Anótala con su fecha</div></div>${ic('chevr','s chev')}</button>
+    <button class="li" onclick="sheetMiRutina()"><span class="ico">${ic('plus','s')}</span><div class="grow"><div class="b sm">Crear mi rutina</div><div class="xs muted">Arma tus propios ejercicios</div></div>${ic('chevr','s chev')}</button></div>
+  <div class="eyebrow" style="margin:16px 0 8px">Con GPS · guarda tu ruta</div>
+  <div class="grid3 gpsbtns">${[['Trote','run'],['Caminata','steps'],['Bicicleta','bike']].map(([t,i])=>`<button class="gpsb" onclick="closeSheet();iniciarGps('${t}')"><span class="ico">${ic(i)}</span><b>${t}</b></button>`).join('')}</div>`);
 
-/* ---- Modo fácil: para personas mayores o que se pierden con tantas opciones. Lo activa el profesional (Plan y modalidad) o la persona (Mi perfil). No borra nada: "Ver todo lo demás" abre la vista normal ---- */
+/* ---- Modo fácil: para personas mayores. Lo activa el profesional (Plan y modalidad) o la persona (Mi perfil). Misma pantalla, pero más grande y sin cambiar de pestaña al deslizar ---- */
 const esFacil = p => !!(p && p.modoFacil);
-function vHoyFacil(p){
-  const nr=nextRoutine(p), w=S.workout, c=proximasCitas(p)[0], ts=tareas(p).filter(t=>!t.hecha), oral=soloOral(p);
-  let h=`${topBar(p)}<header class="top"><div class="eyebrow">${fmtLong(new Date())}</div><h1 class="disp h1" style="margin-top:6px">Hola, <span class="acc-t">${esc(first(p.nombre))}</span></h1></header><div class="stack fz">`;
-  h+=avisosHoy(p)+listoHoyCard(p);
-  if(!oral){
-    if(w){ const tot=w.ex.reduce((a,e)=>a+e.sets.length,0), dn=w.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);
-      h+=`<section class="hero stack"><div class="eyebrow">Estás haciendo tus ejercicios</div><h2 class="disp h2">${esc(w.titulo)}</h2><div class="b">Llevas ${dn} de ${tot} series</div><button class="btn dark big" onclick="go('entrenar')">${ic('play')} Seguir</button></section>`; }
-    else if(nr){ const ex=nr.ejercicios||[];
-      h+=`<section class="hero stack"><div class="eyebrow">Hoy te toca</div><h2 class="disp h2">${esc(nr.titulo)}</h2><div class="b">${ex.length} ejercicios${nr.tiempo?` · unos ${esc(nr.tiempo)} minutos`:''}</div><button class="btn dark big" onclick="startWorkout(${nr.id})">${ic('play')} Empezar mis ejercicios</button></section>`; }
-    else h+=`<section class="card stack"><div class="eyebrow">Hoy</div><div class="h-dia">Hoy no tienes ejercicios</div><p class="muted">Descansa o sal a caminar un rato.</p></section>`;
-  }
-  if(ts.length) h+=`<section class="card stack"><div class="eyebrow">Tus tareas de hoy</div>${ts.slice(0,4).map(t=>`<button class="tf" onclick="toggleTarea(${q(t.id)})"><span class="cc">${ic('check')}</span><span class="grow" style="white-space:pre-line">${esc(t.texto)}</span></button>`).join('')}<div class="xs muted">Toca una tarea cuando la termines.</div></section>`;
-  if(c){ const d=toISO(c.fecha)?parseISO(toISO(c.fecha)):null;
-    h+=`<section class="card stack"><div class="eyebrow">Tu próxima hora</div><div class="h-dia">${d?fmtLong(d):''}<br>${c.hora?`a las ${esc(c.hora)}`:esc(horaTxt(c))}</div><div class="muted">${esc(lugarLabel(c))}${c.direccion?` · ${esc(c.direccion)}`:''}</div><div class="b st-${c.estado}">${({solicitada:'Esperando confirmación',confirmada:'Confirmada',cancelada:'Cancelada'})[c.estado]||''}</div>${c.lugar==='Online'&&c.link&&c.estado==='confirmada'?`<a class="btn pri big" href="${safeUrl(c.link)}" target="_blank" rel="noopener">${ic('video')} Entrar a la videollamada</a>`:''}<button class="btn sec big" onclick="go('agenda')">${ic('cal')} Ver mis horas</button></section>`; }
-  else h+=`<button class="btn sec big" onclick="sheetSolicitar()">${ic('cal')} Pedir una hora</button>`;
-  h+=`<button class="btn pri big" onclick="go('chat')">${ic('chat')} Escribir a ${oral?esc(oralPro(p)):'mi kine'}</button>`;
-  h+=`<button class="btn ghost block" style="margin-top:6px" onclick="S.verTodo=true;go('hoy')">Ver todo lo demás ${ic('chevr','s')}</button>`;
-  return h+'</div>';
-}
-window.setFacil = async on => { const p=me(); if(!p) return; p.modoFacil=!!on; S.verTodo=false; if(await save(p)){ toast(on?'Modo fácil activado':'Modo fácil desactivado'); render(); } };
+window.setFacil = async on => { const p=me(); if(!p) return; p.modoFacil=!!on; if(await save(p)){ toast(on?'Modo fácil activado':'Modo fácil desactivado'); render(); } };
 function vHoyPend(p){
   const oral=esOral(p), an=oral?true:p.anamnesis, conf=proximasCitas(p).find(c=>c.estado==='confirmada'), sol=proximasCitas(p).find(c=>c.estado==='solicitada');
   let h=`${topBar(p)}<header class="top"><div class="eyebrow">${fmtLong(new Date())}</div><h1 class="disp h1" style="margin-top:6px">Hola, <span class="acc-t">${esc(first(p.nombre))}</span></h1></header><div class="stack">`;
@@ -3021,7 +3006,7 @@ function vPerfil(p){
     <button class="li" onclick="verConsentimiento()"><span class="ico">${ic('shield','s')}</span><span class="grow">Consentimiento informado y condiciones</span>${ic('chevr','s chev')}</button>
     ${soloOral(p)?'':`<button class="li" onclick="go('faq')"><span class="ico">${ic('spark','s')}</span><span class="grow">KIN IA · pregúntale sobre tu entrenamiento</span>${ic('chevr','s chev')}</button>`}</div>
   <div class="sec-t"><h2>Ajustes</h2></div>
-  <div class="list"><button class="li" onclick="setFacil(${!esFacil(p)})"><span class="ico">${ic('search','s')}</span><div class="grow"><div>Modo fácil</div><div class="xs muted">Letra más grande, botones grandes y solo lo importante en Hoy</div></div><span class="xs b ${esFacil(p)?'acc-t':'muted'}">${esFacil(p)?'Activado':'Activar'}</span></button></div>
+  <div class="list"><button class="li" onclick="setFacil(${!esFacil(p)})"><span class="ico">${ic('search','s')}</span><div class="grow"><div>Modo fácil</div><div class="xs muted">Letra y botones más grandes, más fácil de leer</div></div><span class="xs b ${esFacil(p)?'acc-t':'muted'}">${esFacil(p)?'Activado':'Activar'}</span></button></div>
   ${'Notification' in window ? `<div class="list"><button class="li" onclick="pedirNotis()"><span class="ico">${ic('bell','s')}</span><span class="grow">Notificaciones en este teléfono</span><span class="xs b ${Notification.permission==='granted'?'acc-t':'muted'}">${Notification.permission==='granted'?'Activadas':'Activar'}</span></button></div>`:''}
   ${appearanceHTML()}
   ${installBtn()}
@@ -5866,13 +5851,6 @@ function perfilCard(p){ if(isPending(p)) return ''; const k=planDe(p), c=PLAN_C[
     <div class="grow"><div class="pc-ey">Mi perfil</div><h2 class="pc-n">${esc(p.nombre)}</h2><span class="pc-plan">${ic(c.i,'s')} ${c.t}</span></div></div>
     <div class="pc-grid"><div><small>Edad</small><b>${edadTxt(p)}</b></div><div><small>RUT</small><b>${esc(fmtRut(p.rut))}</b></div></div>
     <div class="row" style="gap:8px;margin-top:12px;position:relative;z-index:1"><button class="btn sm pc-b" onclick="verCredencial()">${ic('idcard','s')} Credencial</button><button class="btn sm pc-b2" onclick="credCompartir()">${ic('upload','s')} Compartir</button></div></section>`; }
-/* versión compacta para Hoy: lo mismo a un toque (perfil completo en el avatar, credencial en el botón) */
-function perfilMini(p){ if(isPending(p)) return ''; const k=planDe(p), c=PLAN_C[k];
-  return `<section class="pcred pcmini" style="${planVars(k)}"><div class="row" style="gap:12px;align-items:center">
-    <button class="pc-av" onclick="go('perfil')" aria-label="Mi perfil">${avatar(p,44)}</button>
-    <div class="grow" style="min-width:0"><div class="pc-n trunc">${esc(p.nombre)}</div><span class="pc-plan">${ic(c.i,'s')} ${c.t}</span></div>
-    <button class="btn sm pc-b" onclick="verCredencial()">${ic('idcard','s')} Credencial</button></div></section>`; }
-
 /* QR propio (sin librerías): modo byte, corrección M, versiones 1 a 6 */
 const QR_V = [null,[10,1,16],[16,1,28],[26,1,44],[18,2,32],[24,2,43],[16,4,27]];   // [ec por bloque, bloques, datos por bloque]
 const QR_AL = [null,[],[6,18],[6,22],[6,26],[6,30],[6,34]];

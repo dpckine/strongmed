@@ -865,6 +865,10 @@ html.facil .mt{min-height:120px}html.facil .mt b{font-size:17px}
   .pro .stat b{font-size:38px}
   .pro .seg{padding:4px}
   .pro .seg button{height:40px;font-size:13.5px}
+  .pro .seg[data-segp] button{flex:none;padding:0 14px}
+  .seg.fr{-webkit-mask-image:linear-gradient(90deg,#000 78%,transparent);mask-image:linear-gradient(90deg,#000 78%,transparent)}
+  .seg.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
+  .seg.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
   .pro .badge{padding:4px 10px;font-size:11.5px}
   .pro .inp{min-height:50px;border-radius:16px}
 }
@@ -1824,7 +1828,9 @@ function vHoyFacil(p){ S.woFull=false;
   const tiles=[['run','Caminar o trotar','Con mapa',`facilGps()`],
     ['cal','Mis citas', c0&&toISO(c0.fecha) ? `${fmtShort(toISO(c0.fecha))}${c0.hora?` · ${c0.hora}`:''}` : 'Pedir una hora', c0?`go('agenda')`:`sheetSolicitar()`],
     rehab ? ['check','Mis tareas', ts.length?`${ts.length} pendiente${ts.length>1?'s':''}`:'Al día', `goTareas()`] : ['chart','Mi progreso', `${sw} de ${mt} días`, `go('progreso')`],
-    ['spark','KIN IA','Preguntar', `go('faq')`]];
+    ['spark','KIN IA','Preguntar', `go('faq')`],
+    ['plus','Registrar','Otra actividad', `sheetRegistrar()`],   // sin esto, en Modo fácil no se llegaba a sesión libre ni a otra actividad
+    ['idcard','Mi perfil','Credencial', `go('perfil')`]];
   return `${topBar(p)}<header class="top"><div class="eyebrow">${fmtLong(new Date())}</div><h1 class="disp h1" style="margin-top:6px">Hola, <span class="acc-t">${esc(first(p.nombre))}</span></h1></header><div class="stack">
   ${avisosHoy(p)}
   <section class="hero"><div class="row between" style="gap:12px;align-items:center;position:relative;z-index:1"><div class="grow"><div class="eyebrow">Hoy te toca</div><div style="margin-top:6px">${main}</div></div>${ring}</div>${horas}</section>
@@ -1839,14 +1845,18 @@ function vEntrenarFacil(p,w){ S.after.push(loadLib);
   const big='height:60px;font-size:18px';
   if(i<0) return head+`<div class="stack"><section class="card center" style="padding:28px 20px"><div class="disp h2">¡Terminaste!</div><p class="muted" style="margin-top:8px;font-size:17px">Hiciste ${dn} series.</p><button class="btn pri block" style="${big};margin-top:16px" onclick="finishSheet()">${ic('check','s')} Guardar rutina</button></section><button class="btn ghost block" onclick="S.woFull=true;render()">Ver la rutina completa</button></div>`;
   const e=w.ex[i], j=e.sets.findIndex(s=>!s.done), s=e.sets[j]||{}, x=libFind(e.n,e.exId), c=e.tipo==='cardio';
-  const objetivo=c ? (s.pm?`${s.pm} min`:'') : (s.rr||s.pv||e.obj||'');
+  /* objetivo de ESTA serie: número grande + unidad, y el peso aparte (antes mostraba "3×10 · 16 kg" + "repeticiones") */
+  const rv=String(c ? (s.pm||s.min||'') : (s.reps||s.rr||s.pv||(e.rx&&e.rx.reps)||'')).trim(), seg=!c && /\d\s*(s|seg|")/i.test(rv);
+  const objetivo = rv ? (seg ? rv.replace(/\s*(segundos|seg|s|")\.?$/i,'') : rv) : '';
+  const unidad = !objetivo ? '' : c ? 'minutos' : seg ? 'segundos' : 'repeticiones';
+  const pesoTxt = !c && s.kg && +s.kg ? `con ${esc(s.kg)} kg` : '';
   const pasos=x&&Array.isArray(x.p) ? x.p.slice(0,2).join(' ') : '';
   const dots=w.ex.map((_,k)=>`<span style="flex:1;height:8px;border-radius:4px;background:${k<i?'var(--acc)':k===i?'var(--acc)':'var(--card3)'};opacity:${k<i?.5:1}"></span>`).join('');
   return head+`<div class="stack">
   <div><div class="b" style="font-size:15px;color:var(--mu)">Ejercicio ${i+1} de ${n}</div><div style="display:flex;gap:6px;margin-top:8px">${dots}</div></div>
   <h1 class="disp h1">${esc(e.n)}</h1>
   ${x?`<button class="btn sec block" onclick="verEj(${q(x.i)})">${ic('play','s')} Ver cómo se hace</button>`:''}
-  <section class="card center" style="padding:22px"><div class="b" style="font-size:16px;color:var(--mu)">Serie ${j+1} de ${e.sets.length}</div><div class="disp" style="font-size:64px;line-height:1.05;margin-top:4px">${esc(String(objetivo||'—'))}</div><div class="b" style="font-size:18px">${c?'':'repeticiones'}</div></section>
+  <section class="card center" style="padding:22px"><div class="b" style="font-size:16px;color:var(--mu)">${s.ap?'Serie de aproximación · ':''}Serie ${j+1} de ${e.sets.length}</div>${objetivo?`<div class="disp" style="font-size:64px;line-height:1.05;margin-top:4px">${esc(objetivo)}</div><div class="b" style="font-size:18px">${unidad}</div>`:`<div class="b" style="font-size:22px;margin-top:8px">${esc(e.obj||'Haz la serie como te indicó tu kine')}</div>`}${pesoTxt?`<div class="disp acc-t" style="font-size:30px;margin-top:10px">${pesoTxt}</div>`:''}</section>
   ${pasos?`<p style="margin:0;font-size:17px;line-height:1.5">${esc(pasos)}</p>`:''}
   <button class="btn pri block" style="${big}" onclick="woToggle(${i},${j});render()">${ic('check','s')} Listo, siguiente serie</button>
   <button class="btn sec block" style="height:54px;font-size:16px" onclick="go('chat')">Me duele: escribir a mi kine</button>
@@ -3620,9 +3630,13 @@ function vPersona(){
     <div class="grid4" style="margin-top:14px;gap:8px"><button class="btn sec sm" onclick="pgo('mensajes',${q(k)})">${ic('chat','s')} Mensaje</button>${videoOn(p)?`<button class="btn danger sm" onclick="finalizarVideo(${q(k)})">${ic('video','s')} Finalizar llamada</button>`:`<button class="btn sec sm" onclick="iniciarVideo(${q(k)})">${ic('video','s')} Videollamada</button>`}<button class="btn sec sm" onclick="sheetCita(${q(k)})">${ic('cal','s')} Agendar</button>${wa?`<a class="btn sec sm" href="https://wa.me/${wa}" target="_blank" rel="noopener">${ic('phone','s')} WhatsApp</a>`:''}<button class="btn sec sm" onclick="pgo('informe',${q(k)})">${ic('file','s')} Informe</button>${!isPending(p)&&ultimaShare(p)?`<button class="btn sec sm" onclick="compartir(${q(ultimaShare(p).id)},'sticker',${q(k)})" title="Sticker de su última sesión, para difusión">${ic('upload','s')} Sticker</button>`:''}${!isPending(p)?`<button class="btn pri sm" onclick="S.evMode='${per==='entrenamiento'?'funcional':'kinesica'}';pgo('evaluar',${q(k)})">${ic('steth','s')} Evaluar</button>`:''}</div></section>
   ${isPending(p)?`<section class="card pend stack"><div class="row" style="align-items:flex-start"><span class="ico orange">${ic('clock')}</span><div class="grow"><div class="b">${hasConfirmed(p)?'Hora confirmada · primer desbloqueo':p.creadoPor==='reserva'?'Reservó sin cuenta':'Cuenta creada por la persona'}</div><p class="sm muted" style="margin-top:4px">${hasConfirmed(p)?'Ve su hora, lugar, profesional y su perfil. Cuando marques la sesión como realizada podrás habilitar su app completa.':'Hoy solo puede usar chat, pasos, su ficha inicial y solicitar horas. Confirma su hora o habilítala directamente.'}</p>${p.motivoConsulta?`<p class="sm" style="margin-top:6px"><b>Motivo:</b> ${esc(p.motivoConsulta)}</p>`:''}</div></div><button class="btn pri block" onclick="sheetHabilitar()">${ic('shield','s')} Habilitar perfil completo</button></section>`:''}
   ${!isPending(p)&&perfilOf(p)==='oral'?`<section class="card stack"><div class="row" style="align-items:flex-start"><span class="ico blue">${ic('tooth')}</span><div class="grow"><div class="b">Paciente de odontología general</div><p class="sm muted" style="margin-top:4px">${esc(p.compartidoPor||'La Dra.')} lo compartió con kinesiología. Habilita su app de kinesiología o entrenamiento cuando lo atiendas.</p></div></div><button class="btn pri block" onclick="sheetHabilitar()">${ic('shield','s')} Habilitar kinesiología / entrenamiento</button></section>`:''}
-  <div class="seg">${[['resumen','Resumen'],['rutinas','Rutinas'],['presencial','Sala'],['clinico','Clínico'],['agenda','Agenda'],['progreso','Progreso'],['volumen','Volumen']].map(([kk,l])=>`<button class="${seg===kk?'on':''}" onclick="S.pSeg='${kk}';render()">${l}</button>`).join('')}</div>
+  ${(S.after.push(segVisible),'')}<div class="seg" data-segp onscroll="segFade(this)">${[['resumen','Resumen'],['rutinas','Rutinas'],['presencial','Sala'],['clinico','Clínico'],['agenda','Agenda'],['progreso','Progreso'],['volumen','Volumen']].map(([kk,l])=>`<button class="${seg===kk?'on':''}" onclick="S.pSeg='${kk}';render()">${l}</button>`).join('')}</div>
   ${(bodies[seg]||pResumen)(p)}</div>`;
 }
+/* pestañas de la ficha en el teléfono: no caben las 7. La elegida queda siempre a la vista y el borde se desvanece donde hay más pestañas */
+function segFade(el){ const m=el.scrollWidth-el.clientWidth; el.classList.toggle('fl', el.scrollLeft>4); el.classList.toggle('fr', m>4 && el.scrollLeft<m-4); }
+function segVisible(){ const s=document.querySelector('.seg[data-segp]'); if(!s) return; const b=s.querySelector('button.on'); if(b && s.scrollWidth>s.clientWidth) s.scrollLeft=Math.max(0, b.offsetLeft-(s.clientWidth-b.offsetWidth)/2); segFade(s); }
+window.segFade=segFade;
 window.sheetHabilitar = (trasSesion) => { const p=prof(S.proArg); S.hab=S.hab||'rehabilitacion';
   sheet(`<h2 class="disp h2">${trasSesion?'Primera sesión realizada':'Habilitar perfil'}</h2><p class="muted sm" style="margin-top:6px">${trasSesion?'¿Qué app le habilitas a '+esc(first(p.nombre))+'? Elige Rehabilitación para atenciones de kine o respiratorias (registro de sesiones, agenda y mensajes).':esc(first(p.nombre))+' recibirá un aviso y verá su panel completo.'}</p><div class="stack" style="margin-top:16px">
   <div id="hb">${Object.entries(PERFIL).filter(([k])=>k!=='oral').map(([k,v])=>`<button class="pcard ${S.hab===k?'on':''}" style="margin-bottom:8px;width:100%" onclick="S.hab='${k}';document.querySelectorAll('#hb .pcard').forEach(b=>b.classList.toggle('on',b.dataset.k==='${k}'))" data-k="${k}"><div class="row"><span class="ico">${ic(v.icon,'s')}</span><div class="grow"><div class="b">${v.label}</div><small>${v.desc}</small></div></div></button>`).join('')}</div>

@@ -853,6 +853,21 @@ html.facil .mt{min-height:120px}html.facil .mt b{font-size:17px}
 .cr-live i{width:8px;height:8px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 0 rgba(229,72,77,.6);animation:crlive 1.6s infinite;flex:none}
 @keyframes crlive{70%{box-shadow:0 0 0 7px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
 .cr-strip{height:6px;margin:0 -20px;background:linear-gradient(90deg,var(--g2),var(--pa),#fff)}
+
+/* ---- sm-v143: estilo del profesional en el teléfono (solo estética; computador y tablet no cambian) ---- */
+@media (max-width:699px){
+  .pro .wrap{padding-left:14px;padding-right:14px}
+  .pro .stack{gap:14px}
+  .pro .card,.pro .list,.pro .stat{border-radius:22px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.06)}
+  :root[data-theme="light"] .pro .card,:root[data-theme="light"] .pro .list,:root[data-theme="light"] .pro .stat{border-color:transparent}
+  .pro .li{padding:14px 16px;min-height:60px}
+  .pro .stat{padding:16px}
+  .pro .stat b{font-size:38px}
+  .pro .seg{padding:4px}
+  .pro .seg button{height:40px;font-size:13.5px}
+  .pro .badge{padding:4px 10px;font-size:11.5px}
+  .pro .inp{min-height:50px;border-radius:16px}
+}
 </style>
 </head>
 <body>
@@ -1676,6 +1691,7 @@ function shellPat(){
   if(oral){ views.hoy = pend ? vHoyPend : vHoyOral; views.plan = vTratamiento; if(!['hoy','plan','agenda','chat','perfil','oral'].includes(S.patTab)) S.patTab='hoy'; if(pend && S.patTab==='plan') S.patTab='hoy'; }
   if(pend && ['plan','entrenar','gps','tareas'].includes(S.patTab)) S.patTab='hoy';
   if(!pend && !oral){ if(rehab && S.patTab==='progreso') S.patTab='tareas'; if(!rehab && S.patTab==='tareas') S.patTab='plan'; }
+  if(!pend && !oral && esFacil(p)){ const _h=views.hoy, _e=views.entrenar; views.hoy=pp=>{ try{ return vHoyFacil(pp); }catch(e){ console.warn('modo fácil', e); return _h(pp); } }; views.entrenar=pp=>{ if(S.workout&&!S.woFull){ try{ return vEntrenarFacil(pp,S.workout); }catch(e){ console.warn('modo fácil', e); } } return _e(pp); }; }
   const body=(views[S.patTab]||vHoy)(p);
   const tabs = oral ? (pend ? [['agenda','cal','Agenda'],['hoy','home','Hoy'],['chat','chat','Mensajes']] : [['agenda','cal','Agenda'],['plan','tooth','Tratamiento'],['hoy','home','Hoy'],['chat','chat','Mensajes']])
     : pend ? [['agenda','cal','Agenda'],['ficha','clip','Mi ficha'],['hoy','home','Hoy'],['progreso','steps','Pasos'],['chat','chat','Mensajes']]
@@ -1789,6 +1805,53 @@ window.sheetRegistrar = () => sheet(`<h2 class="disp h2">Registrar</h2><p class=
 /* ---- Modo fácil: para personas mayores. Lo activa el profesional (Plan y modalidad) o la persona (Mi perfil). Misma pantalla, pero más grande y sin cambiar de pestaña al deslizar ---- */
 const esFacil = p => !!(p && p.modoFacil);
 window.setFacil = async on => { const p=me(); if(!p) return; p.modoFacil=!!on; if(await save(p)){ toast(on?'Modo fácil activado':'Modo fácil desactivado'); render(); } };
+
+/* ---- Modo fácil (sm-v143): pantallas simples, un paso a la vez. La vista normal del paciente no cambia ---- */
+function vHoyFacil(p){ S.woFull=false;
+  const rehab=perfilOf(p)==='rehabilitacion', nr=rehab?null:nextRoutine(p), w=S.workout, td=todayISO();
+  const citas=proximasCitas(p).filter(c=>c.estado!=='cancelada'), hoyC=citas.filter(c=>toISO(c.fecha)===td), c0=citas[0];
+  const ts=tareas(p).filter(t=>!t.hecha), sw=sessWeek(p), mt=meta(p), circ=2*Math.PI*26, fr=Math.min(1, mt?sw/mt:0);
+  const big='height:60px;font-size:18px;margin-top:14px;background:var(--acc-ink);color:var(--acc)';
+  let main='';
+  if(w){ const tot=w.ex.reduce((a,e)=>a+e.sets.length,0), dn=w.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);
+    main=`<div class="b" style="font-size:22px">${esc(w.titulo)}</div><div class="sm" style="opacity:.8">En curso · ${dn} de ${tot} series</div><button class="btn block" style="${big}" onclick="go('entrenar')">${ic('play','s')} Seguir rutina</button>`; }
+  else if(nr){ const ex=nr.ejercicios||[];
+    main=`<div class="b" style="font-size:22px">${esc(nr.titulo)}</div><div class="sm" style="opacity:.8">${ex.length} ejercicios${nr.tiempo?` · ${esc(nr.tiempo)} min`:''}</div><button class="btn block" style="${big}" onclick="startWorkout(${nr.id})">${ic('play','s')} Empezar rutina</button>`; }
+  else if(ts.length){ main=`<div class="b" style="font-size:22px">${ts.length===1?'1 tarea en casa':`${ts.length} tareas en casa`}</div><div class="sm trunc" style="opacity:.8">${esc(ts[0].texto)}</div><button class="btn block" style="${big}" onclick="goTareas()">${ic('check','s')} Ver mis tareas</button>`; }
+  else main=`<div class="b" style="font-size:22px">Día libre</div><div class="sm" style="opacity:.8">${rehab?'Hoy no tienes sesión ni tareas pendientes.':'Descansa o sal a caminar.'}</div>`;
+  const horas=hoyC.map(c=>`<div class="sm b" style="margin-top:10px;position:relative;z-index:1">${ic('cal','s')} ${c.hora?esc(c.hora)+' · ':''}${esc(citaTitulo(c))}${c.pro?` con ${esc(c.pro)}`:''}</div>`).join('');
+  const ring=rehab?'':`<svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="${sw} de ${mt} entrenamientos esta semana" style="flex:none"><circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="7"></circle><circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(circ*fr).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 32 32)"></circle><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">${sw}/${mt}</text></svg>`;
+  const tiles=[['run','Caminar o trotar','Con mapa',`facilGps()`],
+    ['cal','Mis citas', c0&&toISO(c0.fecha) ? `${fmtShort(toISO(c0.fecha))}${c0.hora?` · ${c0.hora}`:''}` : 'Pedir una hora', c0?`go('agenda')`:`sheetSolicitar()`],
+    rehab ? ['check','Mis tareas', ts.length?`${ts.length} pendiente${ts.length>1?'s':''}`:'Al día', `goTareas()`] : ['chart','Mi progreso', `${sw} de ${mt} días`, `go('progreso')`],
+    ['spark','KIN IA','Preguntar', `go('faq')`]];
+  return `${topBar(p)}<header class="top"><div class="eyebrow">${fmtLong(new Date())}</div><h1 class="disp h1" style="margin-top:6px">Hola, <span class="acc-t">${esc(first(p.nombre))}</span></h1></header><div class="stack">
+  ${avisosHoy(p)}
+  <section class="hero"><div class="row between" style="gap:12px;align-items:center;position:relative;z-index:1"><div class="grow"><div class="eyebrow">Hoy te toca</div><div style="margin-top:6px">${main}</div></div>${ring}</div>${horas}</section>
+  ${S.gps?`<button class="aviso acc" style="width:100%;text-align:left" onclick="go('gps')"><span class="ico">${ic('run')}</span><div class="grow"><div class="b">${esc(S.gps.tipo)} en curso</div><div class="xs muted">Toca para volver al mapa</div></div>${ic('chevr','s')}</button>`:''}
+  <div class="mos">${tiles.map(([i,t,s,on])=>`<button class="mt" onclick="${on}"><span class="ico">${ic(i)}</span><b>${t}</b><small>${esc(s)}</small></button>`).join('')}</div>
+  <button class="card row" style="gap:12px;text-align:left;width:100%" onclick="go('chat')"><span class="ico">${ic('chat','s')}</span><div class="grow"><div class="b">Escribir a mi kine</div><div class="xs muted">Toca para abrir el chat</div></div>${ic('chevr','s')}</button>
+  </div>`; }
+window.facilGps = () => sheet(`<h2 class="disp h2">¿Qué vas a hacer?</h2><div class="stack" style="margin-top:14px">${[['Caminata','steps'],['Trote','run'],['Bicicleta','bike']].map(([t,i])=>`<button class="btn sec block" style="height:60px;font-size:18px" onclick="closeSheet();iniciarGps('${t}')">${ic(i,'s')} ${t}</button>`).join('')}</div>`);
+function vEntrenarFacil(p,w){ S.after.push(loadLib);
+  const n=w.ex.length, i=w.ex.findIndex(e=>e.sets.some(s=>!s.done)), dn=w.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);
+  const head=`<header class="top"><button class="back" onclick="go('hoy')">${ic('chevl','s')} Hoy</button><div class="eyebrow" style="margin-top:6px">${esc(w.titulo)}</div></header>`;
+  const big='height:60px;font-size:18px';
+  if(i<0) return head+`<div class="stack"><section class="card center" style="padding:28px 20px"><div class="disp h2">¡Terminaste!</div><p class="muted" style="margin-top:8px;font-size:17px">Hiciste ${dn} series.</p><button class="btn pri block" style="${big};margin-top:16px" onclick="finishSheet()">${ic('check','s')} Guardar rutina</button></section><button class="btn ghost block" onclick="S.woFull=true;render()">Ver la rutina completa</button></div>`;
+  const e=w.ex[i], j=e.sets.findIndex(s=>!s.done), s=e.sets[j]||{}, x=libFind(e.n,e.exId), c=e.tipo==='cardio';
+  const objetivo=c ? (s.pm?`${s.pm} min`:'') : (s.rr||s.pv||e.obj||'');
+  const pasos=x&&Array.isArray(x.p) ? x.p.slice(0,2).join(' ') : '';
+  const dots=w.ex.map((_,k)=>`<span style="flex:1;height:8px;border-radius:4px;background:${k<i?'var(--acc)':k===i?'var(--acc)':'var(--card3)'};opacity:${k<i?.5:1}"></span>`).join('');
+  return head+`<div class="stack">
+  <div><div class="b" style="font-size:15px;color:var(--mu)">Ejercicio ${i+1} de ${n}</div><div style="display:flex;gap:6px;margin-top:8px">${dots}</div></div>
+  <h1 class="disp h1">${esc(e.n)}</h1>
+  ${x?`<button class="btn sec block" onclick="verEj(${q(x.i)})">${ic('play','s')} Ver cómo se hace</button>`:''}
+  <section class="card center" style="padding:22px"><div class="b" style="font-size:16px;color:var(--mu)">Serie ${j+1} de ${e.sets.length}</div><div class="disp" style="font-size:64px;line-height:1.05;margin-top:4px">${esc(String(objetivo||'—'))}</div><div class="b" style="font-size:18px">${c?'':'repeticiones'}</div></section>
+  ${pasos?`<p style="margin:0;font-size:17px;line-height:1.5">${esc(pasos)}</p>`:''}
+  <button class="btn pri block" style="${big}" onclick="woToggle(${i},${j});render()">${ic('check','s')} Listo, siguiente serie</button>
+  <button class="btn sec block" style="height:54px;font-size:16px" onclick="go('chat')">Me duele: escribir a mi kine</button>
+  <div class="row" style="gap:8px"><button class="btn ghost grow" onclick="S.woFull=true;render()">Ver rutina completa</button><button class="btn ghost grow" onclick="finishSheet()">Terminar</button></div>
+  </div>`; }
 function vHoyPend(p){
   const oral=esOral(p), an=oral?true:p.anamnesis, conf=proximasCitas(p).find(c=>c.estado==='confirmada'), sol=proximasCitas(p).find(c=>c.estado==='solicitada');
   let h=`${topBar(p)}<header class="top"><div class="eyebrow">${fmtLong(new Date())}</div><h1 class="disp h1" style="margin-top:6px">Hola, <span class="acc-t">${esc(first(p.nombre))}</span></h1></header><div class="stack">`;
@@ -2687,7 +2750,7 @@ function volSemCard(p){ if(!S.lib) loadLib().then(()=>{ const el=$('#volsem'); i
   ${arr.length ? arr.map(([k,n])=>`<div class="vs-r"><span class="trunc">${esc(k)}</span><div class="vs-b"><i class="vs-z" style="left:${pc(10)}%;width:${pc(10)}%"></i><i class="vs-f ${n>=10&&n<=20?'ok':''}" style="width:${pc(n)}%"></i></div><b>${n}</b></div>`).join('')
     : `<div class="xs muted" style="margin-top:12px">Sin series registradas ${off===0?'esta':'esa'} semana.</div>`}
   <div class="xs muted" style="margin-top:12px"><i class="vs-ley"></i> Zona de 10 a 20 series semanales por músculo, recomendada para ganar masa muscular. Solo cuentan las series efectivas; las de aproximación (A) no suman.</div></section>`; }
-window.volSem = d => { S.volOff=Math.min(0,(S.volOff||0)+d); const p=me(), el=$('#volsem'); if(p && el) el.outerHTML=volSemCard(p); };
+window.volSem = d => { S.volOff=Math.min(0,(S.volOff||0)+d); const p=S.role==='pro'?prof(S.proArg):me(), el=$('#volsem'); if(p && el) el.outerHTML=volSemCard(p); };
 /* detalle de cada entrenamiento: series reales (kg × reps · RIR) y cómo se sintió ese día */
 const setsTxt = e => e.sets && e.sets.length ? e.sets.map(s=>s.min!=null||s.seg!=null ? esc(setTxt(s)) : `${s.ap?'<small class="muted">A</small> ':''}${s.kg&&+s.kg?esc(s.kg)+' kg × ':''}${esc(s.reps||'—')}${s.rir!==''&&s.rir!=null?` <small>RIR ${esc(s.rir)}</small>`:''}`).join('<span class="muted"> · </span>') : `${esc(e.series||'')}×${esc(e.reps||'')}${e.kilos||e.kg?` · ${esc(e.kilos||e.kg)} kg`:''}`;
 const animoDia = (p,f) => { const a=p && animoList(p).find(x=>x.fecha===toISO(f)); return a && ANIMO[a.v-1] ? `${ANIMO[a.v-1][0]} ${ANIMO[a.v-1][1]}` : ''; };
@@ -3549,7 +3612,7 @@ function vPersona(){
   const p=prof(S.proArg); if(!p) return `<div class="card empty">Persona no encontrada</div>`;
   if(isOdonto()) return vPersonaOral(p, keyOf(p));
   const per=perfilOf(p), seg=S.pSeg, tel=String(p.contacto||'').replace(/\D/g,''), wa= tel.length===9 ? '56'+tel : tel, k=keyOf(p);
-  const bodies={resumen:pResumen, rutinas:pRutinas, presencial:pPresencial, clinico:pClinico, agenda:pAgenda, progreso:pProgreso};
+  const bodies={resumen:pResumen, rutinas:pRutinas, presencial:pPresencial, clinico:pClinico, agenda:pAgenda, progreso:pProgreso, volumen:pp=>{ try{ return volSemCard(pp); }catch(e){ console.warn('volumen', e); return '<div class="card empty">No se pudo mostrar el volumen semanal.</div>'; } }};
   return `<header class="top"><button class="back" onclick="pgo('personas')">${ic('chevl','s')} Personas</button></header><div class="stack">
   <section class="card"><div class="row" style="align-items:flex-start;gap:14px">${avatar(p,64)}<div class="grow"><h1 class="disp h2">${esc(p.nombre)}</h1><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${isPending(p)||esOral(p)&&soloOral(p)?perfilBadge(p):`<button onclick="sheetPerfil()" title="Cambiar tipo de seguimiento">${perfilBadge(p)}</button>`}${orgChip(p)}<span class="badge">${esc(rutTxt(p))}</span>${p.edad?`<span class="badge">${esc(p.edad)} años</span>`:''}${p.soloSala?`<span class="badge" title="Registrada desde la Sala, sin acceso a la app">Solo Sala</span>`:''}${p.incompleto?`<button class="badge acc" onclick="sheetCompletar(${q(k)})" title="Falta RUT o edad para activarlo">Por completar · completar ›</button>`:''}${p.deporte?`<span class="badge">${esc(p.deporte)}</span>`:''}</div></div></div>
     <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap;align-items:center">${brands(p.marca)}${consentPro(p)}${isPending(p)?'':segBadge(p)+modBadge(p)}</div>
@@ -3557,7 +3620,7 @@ function vPersona(){
     <div class="grid4" style="margin-top:14px;gap:8px"><button class="btn sec sm" onclick="pgo('mensajes',${q(k)})">${ic('chat','s')} Mensaje</button>${videoOn(p)?`<button class="btn danger sm" onclick="finalizarVideo(${q(k)})">${ic('video','s')} Finalizar llamada</button>`:`<button class="btn sec sm" onclick="iniciarVideo(${q(k)})">${ic('video','s')} Videollamada</button>`}<button class="btn sec sm" onclick="sheetCita(${q(k)})">${ic('cal','s')} Agendar</button>${wa?`<a class="btn sec sm" href="https://wa.me/${wa}" target="_blank" rel="noopener">${ic('phone','s')} WhatsApp</a>`:''}<button class="btn sec sm" onclick="pgo('informe',${q(k)})">${ic('file','s')} Informe</button>${!isPending(p)&&ultimaShare(p)?`<button class="btn sec sm" onclick="compartir(${q(ultimaShare(p).id)},'sticker',${q(k)})" title="Sticker de su última sesión, para difusión">${ic('upload','s')} Sticker</button>`:''}${!isPending(p)?`<button class="btn pri sm" onclick="S.evMode='${per==='entrenamiento'?'funcional':'kinesica'}';pgo('evaluar',${q(k)})">${ic('steth','s')} Evaluar</button>`:''}</div></section>
   ${isPending(p)?`<section class="card pend stack"><div class="row" style="align-items:flex-start"><span class="ico orange">${ic('clock')}</span><div class="grow"><div class="b">${hasConfirmed(p)?'Hora confirmada · primer desbloqueo':p.creadoPor==='reserva'?'Reservó sin cuenta':'Cuenta creada por la persona'}</div><p class="sm muted" style="margin-top:4px">${hasConfirmed(p)?'Ve su hora, lugar, profesional y su perfil. Cuando marques la sesión como realizada podrás habilitar su app completa.':'Hoy solo puede usar chat, pasos, su ficha inicial y solicitar horas. Confirma su hora o habilítala directamente.'}</p>${p.motivoConsulta?`<p class="sm" style="margin-top:6px"><b>Motivo:</b> ${esc(p.motivoConsulta)}</p>`:''}</div></div><button class="btn pri block" onclick="sheetHabilitar()">${ic('shield','s')} Habilitar perfil completo</button></section>`:''}
   ${!isPending(p)&&perfilOf(p)==='oral'?`<section class="card stack"><div class="row" style="align-items:flex-start"><span class="ico blue">${ic('tooth')}</span><div class="grow"><div class="b">Paciente de odontología general</div><p class="sm muted" style="margin-top:4px">${esc(p.compartidoPor||'La Dra.')} lo compartió con kinesiología. Habilita su app de kinesiología o entrenamiento cuando lo atiendas.</p></div></div><button class="btn pri block" onclick="sheetHabilitar()">${ic('shield','s')} Habilitar kinesiología / entrenamiento</button></section>`:''}
-  <div class="seg">${[['resumen','Resumen'],['rutinas','Rutinas'],['presencial','Sala'],['clinico','Clínico'],['agenda','Agenda'],['progreso','Progreso']].map(([kk,l])=>`<button class="${seg===kk?'on':''}" onclick="S.pSeg='${kk}';render()">${l}</button>`).join('')}</div>
+  <div class="seg">${[['resumen','Resumen'],['rutinas','Rutinas'],['presencial','Sala'],['clinico','Clínico'],['agenda','Agenda'],['progreso','Progreso'],['volumen','Volumen']].map(([kk,l])=>`<button class="${seg===kk?'on':''}" onclick="S.pSeg='${kk}';render()">${l}</button>`).join('')}</div>
   ${(bodies[seg]||pResumen)(p)}</div>`;
 }
 window.sheetHabilitar = (trasSesion) => { const p=prof(S.proArg); S.hab=S.hab||'rehabilitacion';

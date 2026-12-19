@@ -5526,7 +5526,7 @@ function watchGps(){ if(gpsWatch!=null) navigator.geolocation.clearWatch(gpsWatc
   err=>{ toast(err.code===1?'Debes permitir la ubicación para registrar tu recorrido':'No se pudo obtener la señal GPS','err'); }, {enableHighAccuracy:true, maximumAge:2000, timeout:20000}); }
 function gpsDraw(){ const g=S.gps; if(!g) return; const ms=gpsElapsed(g);
   const set=(id,v)=>{ const e=$(id); if(e) e.textContent=v; };
-  set('#gps-t', fmtClock(ms/1000)); set('#gps-d', (g.dist/1000).toFixed(2)); set('#gps-p', GPS_T[g.tipo].pace?fmtPace(ms,g.dist):fmtSpeed(ms,g.dist));
+  set('#gps-t', fmtClock(ms/1000)); set('#gps-d', (g.dist/1000).toFixed(2)); set('#bol-t', fmtClock(ms/1000)); set('#bol-d', (g.dist/1000).toFixed(2)); set('#gps-p', GPS_T[g.tipo].pace?fmtPace(ms,g.dist):fmtSpeed(ms,g.dist));
   if(gpsMap && window.L && g.pts.length){ const ll=g.pts.map(p=>[p[0],p[1]]); gpsLine.setLatLngs(ll); gpsDot.setLatLng(ll[ll.length-1]); gpsMap.panTo(ll[ll.length-1]); } }
 setInterval(()=>{ if(S.gps && S.role==='pat' && S.patTab==='gps') gpsDraw(); }, 1000);
 async function initGpsMap(){ const el=$('#gps-map'); if(!el) return; if(!(await loadLeaflet())){ el.innerHTML='<div class="empty" style="padding-top:90px">Mapa no disponible sin conexión. Tu recorrido se sigue registrando.</div>'; return; }
@@ -5542,10 +5542,35 @@ function vGps(p){
   <div class="note ${S.gpsFix&&S.gpsFix.acc>40?'':'hidden'}" id="gps-weak" style="margin-top:10px;border-color:var(--orange)">${ic('alert','s')}<span>Señal GPS débil: sal al aire libre y espera unos segundos. Los computadores no tienen GPS, usa el teléfono.</span></div>
   <div class="gpsstats"><div><span>Tiempo</span><b id="gps-t">${fmtClock(ms/1000)}</b></div><div class="big"><span>Distancia (km)</span><b id="gps-d">${(g.dist/1000).toFixed(2)}</b></div><div><span>${T.pace?'Ritmo (min/km)':'Velocidad (km/h)'}</span><b id="gps-p">${T.pace?fmtPace(ms,g.dist):fmtSpeed(ms,g.dist)}</b></div></div>
   <div class="grid2" style="margin-top:12px">${g.paused?`<button class="btn pri" onclick="gpsReanudar()">${ic('play','s')} Reanudar</button>`:`<button class="btn sec" onclick="gpsPausa()">Pausar</button>`}<button class="btn danger" onclick="gpsTerminar()">${ic('check','s')} Terminar</button></div>
-  <div class="note" style="margin-top:12px">${ic('info','s')}<span>Mantén la pantalla encendida y la app abierta mientras ${T.v}: el navegador no registra el GPS con el teléfono bloqueado.</span></div>
+  ${g.paused?'':`<button class="btn sec block" style="margin-top:10px" onclick="gpsBolsillo()">${ic('lock','s')} Modo bolsillo</button>`}
+  <div class="note" style="margin-top:12px">${ic('info','s')}<span>Mantén la pantalla encendida y la app abierta mientras ${T.v}: el navegador no registra el GPS con el teléfono bloqueado. Usa el Modo bolsillo: la pantalla queda negra y no se toca sola.</span></div>
   <button class="btn ghost block" style="margin-top:6px" onclick="gpsDescartar()">Descartar actividad</button>`;
 }
-window.gpsPausa = () => { const g=S.gps; g.acc=gpsElapsed(g); g.paused=true; g.since=null; persistGps(); keepAwake(false); render(); };
+window.gpsPausa = () => { gpsBolsilloSalir(); const g=S.gps; g.acc=gpsElapsed(g); g.paused=true; g.since=null; persistGps(); keepAwake(false); render(); };
+/* ---- Modo bolsillo: pantalla negra con el táctil bloqueado mientras se graba; la pantalla sigue encendida y el GPS no se corta ---- */
+window.gpsBolsillo = () => { const g=S.gps; if(!g || g.paused || $('#bolsillo')) return; keepAwake(true);
+  const d=document.createElement('div'); d.id='bolsillo'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Modo bolsillo');
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;color:#8a8a93;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none';
+  d.innerHTML=`<div style="font-size:15px;letter-spacing:.08em;text-transform:uppercase">Grabando ${esc(String(g.tipo||'').toLowerCase())}</div>
+  <div style="font-size:64px;font-weight:800;color:#5a5a62;line-height:1"><span id="bol-d">${(g.dist/1000).toFixed(2)}</span><span style="font-size:22px"> km</span></div>
+  <div style="font-size:28px;font-weight:700;color:#4a4a52" id="bol-t">${fmtClock(gpsElapsed(g)/1000)}</div>
+  <div style="font-size:14px;max-width:280px;line-height:1.5">No bloquees el teléfono. Guárdalo con la pantalla encendida: así el GPS sigue grabando.</div>
+  <button type="button" id="bol-x" style="margin-top:24px;position:relative;overflow:hidden;min-width:240px;min-height:56px;border-radius:28px;border:1px solid #2a2a30;background:#0b0b0d;color:#8a8a93;font:inherit;font-size:15px;font-weight:700"><span id="bol-bar" style="position:absolute;left:0;top:0;bottom:0;width:0;background:#1d1d22"></span><span style="position:relative">Mantén presionado para salir</span></button>`;
+  const stop=e=>{ if(!(e.target && e.target.closest && e.target.closest('#bol-x'))){ e.preventDefault(); e.stopPropagation(); } };
+  ['touchstart','touchmove','touchend','click','pointerdown','contextmenu'].forEach(ev=>d.addEventListener(ev, stop, {passive:false}));
+  document.body.appendChild(d); try{ navigator.vibrate && navigator.vibrate(60); }catch(e){}
+  const b=d.querySelector('#bol-x'), bar=d.querySelector('#bol-bar'); let tm=null;
+  const ini=e=>{ e.preventDefault(); bar.style.transition='width 1.5s linear'; bar.style.width='100%'; tm=setTimeout(()=>{ gpsBolsilloSalir(); }, 1500); };
+  const fin=()=>{ clearTimeout(tm); tm=null; bar.style.transition='none'; bar.style.width='0'; };
+  b.addEventListener('pointerdown', ini); ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev, fin)); };
+window.gpsBolsilloSalir = () => { const d=$('#bolsillo'); if(d) d.remove(); try{ navigator.vibrate && navigator.vibrate(40); }catch(e){} gpsDraw(); };
+/* ---- si el navegador cortó el GPS (pantalla bloqueada u otra app), al volver se reinicia y el tramo perdido se une con línea recta ---- */
+let gpsOcultoDesde=null;
+document.addEventListener('visibilitychange', ()=>{ const g=S.gps; if(!g || g.paused) return;
+  if(document.visibilityState==='hidden'){ gpsOcultoDesde=Date.now(); return; }
+  const last=g.pts[g.pts.length-1], corte=last ? Date.now()-last[2] : 0; watchGps();
+  if(gpsOcultoDesde && corte>45000){ g.cortes=(g.cortes||0)+1; persistGps(); toast(`El GPS estuvo cortado ${Math.max(1,Math.round(corte/60000))} min. Al volver la señal, el tramo se une con una línea recta.`); }
+  gpsOcultoDesde=null; });
 window.gpsReanudar = () => { const g=S.gps; g.paused=false; g.since=Date.now(); if(gpsWatch==null) watchGps(); persistGps(); keepAwake(true); render(); };
 ['sheetActividad','iniciarGps'].forEach(n=>{ const f=window[n]; window[n]=(...a)=>{ const p=me(); if(p && S.role==='pat' && perfilOf(p)==='rehabilitacion') return wellnessAntes(()=>f(...a), 'antes de registrar'); return f(...a); }; });
 window.gpsDescartar = () => { if(!confirm('¿Descartar esta actividad? No se guardará.')) return; stopGps(); S.gps=null; persistGps(); go('hoy'); };
